@@ -1,0 +1,134 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../app/app_settings.dart';
+import '../../l10n/app_strings.dart';
+import '../home/home_controller.dart';
+import '../home/home_screen.dart';
+import '../planner/planner_screen.dart';
+import '../profile/profile_screen.dart';
+import '../reports/reports_screen.dart';
+import '../tasks/task_actions.dart';
+
+/// The five destinations. Add opens the task form; the others are pages.
+class AppShell extends StatefulWidget {
+  const AppShell({super.key, required this.controller, required this.settings});
+
+  final HomeController controller;
+  final AppSettings settings;
+
+  @override
+  State<AppShell> createState() => _AppShellState();
+}
+
+class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
+  static const _plannerItem = 1;
+  static const _addItem = 2;
+  static const _railBreakpoint = 840.0;
+
+  int _item = 0;
+  DateTime? _plannerDay;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // The date may have changed while the app was in the background.
+    if (state == AppLifecycleState.resumed) widget.controller.load();
+  }
+
+  void _select(int item) {
+    if (item == _addItem) {
+      openTaskEditor(
+        context,
+        widget.controller,
+        day: _item == _plannerItem ? _plannerDay : null,
+      );
+      return;
+    }
+    ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    setState(() => _item = item);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppStrings.of(context);
+    final destinations = [
+      (Icons.home_outlined, Icons.home, strings.navHome),
+      (Icons.calendar_month_outlined, Icons.calendar_month, strings.navPlanner),
+      (Icons.add_circle, Icons.add_circle, strings.navAdd),
+      (Icons.bar_chart_outlined, Icons.bar_chart, strings.navReports),
+      (Icons.person_outline, Icons.person, strings.navProfile),
+    ];
+    // The pages skip the Add item.
+    final page = _item > _addItem ? _item - 1 : _item;
+    final pages = IndexedStack(
+      index: page,
+      children: [
+        HomeScreen(
+          controller: widget.controller,
+          settings: widget.settings,
+          onOpenPlanner: () => _select(_plannerItem),
+        ),
+        PlannerScreen(
+          controller: widget.controller,
+          onDayChanged: (day) => _plannerDay = day,
+        ),
+        ReportsScreen(controller: widget.controller),
+        ProfileScreen(settings: widget.settings),
+      ],
+    );
+    final wide = MediaQuery.sizeOf(context).width >= _railBreakpoint;
+    return Scaffold(
+      body: wide
+          ? Row(
+              children: [
+                SafeArea(
+                  child: NavigationRail(
+                    scrollable: true,
+                    selectedIndex: _item,
+                    onDestinationSelected: _select,
+                    labelType: NavigationRailLabelType.all,
+                    destinations: [
+                      for (final (i, (icon, selected, label))
+                          in destinations.indexed)
+                        NavigationRailDestination(
+                          icon: Icon(icon, key: Key('nav-$i')),
+                          selectedIcon: Icon(selected),
+                          label: Text(label),
+                        ),
+                    ],
+                  ),
+                ),
+                const VerticalDivider(width: 1),
+                Expanded(child: pages),
+              ],
+            )
+          : pages,
+      bottomNavigationBar: wide
+          ? null
+          : NavigationBar(
+              selectedIndex: _item,
+              onDestinationSelected: _select,
+              destinations: [
+                for (final (i, (icon, selected, label)) in destinations.indexed)
+                  NavigationDestination(
+                    key: Key('nav-$i'),
+                    icon: Icon(icon, size: i == _addItem ? 34 : null),
+                    selectedIcon: Icon(selected),
+                    label: label,
+                  ),
+              ],
+            ),
+    );
+  }
+}
