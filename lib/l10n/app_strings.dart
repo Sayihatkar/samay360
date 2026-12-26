@@ -21,6 +21,36 @@ abstract class AppStrings {
     _ => const StringsEn(),
   };
 
+  String get reminders;
+  String get reminder;
+  String get channelDescription;
+  String get reminderNeedsTime;
+  String get reminderWillRing;
+  String get reminderPast;
+  String get remindersOff;
+  String get remindersOffBody;
+  String get allowNotificationsTitle;
+  String get allowNotificationsBody;
+  String get openSettingsBody;
+  String get exactTitle;
+  String get exactBody;
+  String get allow;
+  String get notNow;
+  String get openSettings;
+  String get notifications;
+  String get onTimeAlarms;
+  String get allowed;
+  String get notAllowed;
+  String get soundSettings;
+  String get soundNote;
+  String get testReminder;
+  String get testReminderHint;
+  String get testScheduled;
+  String get testReminderTitle;
+  String get testReminderBody;
+  String get batteryTitle;
+  String get batteryNote;
+  String get reminderFailed;
   String get goodMorning;
   String get goodAfternoon;
   String get goodEvening;
@@ -50,7 +80,6 @@ abstract class AppStrings {
   String get time;
   String get addTime;
   String get removeTime;
-  String get noAlarmNote;
   String get category;
   String get categoryPersonal;
   String get categoryWork;

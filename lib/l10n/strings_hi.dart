@@ -4,6 +4,72 @@ class StringsHi extends AppStrings {
   const StringsHi();
 
   @override
+  String get reminders => 'रिमाइंडर';
+  @override
+  String get reminder => 'याद';
+  @override
+  String get channelDescription => 'समय वाले कामों की सूचना';
+  @override
+  String get reminderNeedsTime => 'रिमाइंडर के लिए समय जोड़ें।';
+  @override
+  String get reminderWillRing => 'इस समय के लिए रिमाइंडर लगाया जाएगा।';
+  @override
+  String get reminderPast => 'यह समय निकल चुका है, इसलिए रिमाइंडर नहीं आएगा।';
+  @override
+  String get remindersOff => 'रिमाइंडर बंद हैं';
+  @override
+  String get remindersOffBody => 'सूचनाओं की अनुमति देने के लिए टैप करें।';
+  @override
+  String get allowNotificationsTitle => 'सूचनाओं की अनुमति दें?';
+  @override
+  String get allowNotificationsBody =>
+      'काम याद दिलाने के लिए SAMAY360 को यह अनुमति चाहिए। रिमाइंडर आपके फ़ोन पर ही बनते हैं, इंटरनेट नहीं चाहिए।';
+  @override
+  String get openSettingsBody =>
+      'Android सेटिंग्स में SAMAY360 की सूचनाएँ चालू करें।';
+  @override
+  String get exactTitle => 'ठीक समय पर याद दिलाएँ?';
+  @override
+  String get exactBody =>
+      'SAMAY360 के लिए "अलार्म और रिमाइंडर" की अनुमति दें। इसके बिना रिमाइंडर देर से आ सकता है।';
+  @override
+  String get allow => 'अनुमति दें';
+  @override
+  String get notNow => 'अभी नहीं';
+  @override
+  String get openSettings => 'सेटिंग्स खोलें';
+  @override
+  String get notifications => 'सूचनाएँ';
+  @override
+  String get onTimeAlarms => 'समय पर अलार्म';
+  @override
+  String get allowed => 'अनुमति है';
+  @override
+  String get notAllowed => 'अनुमति नहीं है';
+  @override
+  String get soundSettings => 'आवाज़ और कंपन';
+  @override
+  String get soundNote =>
+      'Android की सूचना सेटिंग्स से तय होता है। साइलेंट और डू नॉट डिस्टर्ब लागू रहते हैं।';
+  @override
+  String get testReminder => 'रिमाइंडर जाँचें';
+  @override
+  String get testReminderHint =>
+      'लगभग 30 सेकंड में बजेगा। आप ऐप बंद कर सकते हैं।';
+  @override
+  String get testScheduled => 'जाँच रिमाइंडर लगाया गया';
+  @override
+  String get testReminderTitle => 'SAMAY360 जाँच';
+  @override
+  String get testReminderBody => 'इस फ़ोन पर रिमाइंडर काम कर रहे हैं।';
+  @override
+  String get batteryTitle => 'अगर रिमाइंडर देर से आएँ या न आएँ';
+  @override
+  String get batteryNote =>
+      'फ़ोन की बैटरी सेटिंग्स में SAMAY360 को बैकग्राउंड में चलने दें। फ़ोर्स स्टॉप के बाद ऐप एक बार खोलें।';
+  @override
+  String get reminderFailed => 'इस फ़ोन पर रिमाइंडर नहीं लग सके';
+  @override
   String get goodMorning => 'सुप्रभात';
   @override
   String get goodAfternoon => 'नमस्कार';
@@ -61,8 +127,6 @@ class StringsHi extends AppStrings {
   String get addTime => 'समय जोड़ें';
   @override
   String get removeTime => 'समय हटाएँ';
-  @override
-  String get noAlarmNote => 'SAMAY360 अभी याद दिलाने के लिए घंटी नहीं बजाता।';
   @override
   String get category => 'श्रेणी';
   @override
@@ -141,7 +205,7 @@ class StringsHi extends AppStrings {
   String get privacyTitle => 'आपका डेटा इसी फ़ोन में रहता है';
   @override
   String get privacyText =>
-      'बिना इंटरनेट चलता है, डेटाबेस एन्क्रिप्टेड है। ऐप हटाने पर डेटा मिट जाता है।';
+      'बिना इंटरनेट चलता है। डेटाबेस एन्क्रिप्टेड है; आने वाले रिमाइंडर का पाठ दिखाने के लिए ऐप अलग से भी रखता है। ऐप हटाने पर डेटा मिट जाता है।';
   @override
   String get licences => 'ओपन-सोर्स लाइसेंस';
   @override

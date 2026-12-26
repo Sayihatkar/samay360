@@ -4,6 +4,73 @@ class StringsEn extends AppStrings {
   const StringsEn();
 
   @override
+  String get reminders => 'Reminders';
+  @override
+  String get reminder => 'Reminder';
+  @override
+  String get channelDescription => 'Alerts for tasks that have a time';
+  @override
+  String get reminderNeedsTime => 'Add a time to get a reminder.';
+  @override
+  String get reminderWillRing => 'A reminder will be set for this time.';
+  @override
+  String get reminderPast =>
+      'This time has passed, so there will be no reminder.';
+  @override
+  String get remindersOff => 'Reminders are off';
+  @override
+  String get remindersOffBody => 'Tap to allow notifications.';
+  @override
+  String get allowNotificationsTitle => 'Allow notifications?';
+  @override
+  String get allowNotificationsBody =>
+      'SAMAY360 needs this to remind you of tasks. Reminders are made on your phone and need no internet.';
+  @override
+  String get openSettingsBody =>
+      'Turn notifications on for SAMAY360 in Android settings.';
+  @override
+  String get exactTitle => 'Ring on time?';
+  @override
+  String get exactBody =>
+      'Allow "Alarms & reminders" for SAMAY360. Without it, a reminder may arrive late.';
+  @override
+  String get allow => 'Allow';
+  @override
+  String get notNow => 'Not now';
+  @override
+  String get openSettings => 'Open settings';
+  @override
+  String get notifications => 'Notifications';
+  @override
+  String get onTimeAlarms => 'On-time alarms';
+  @override
+  String get allowed => 'Allowed';
+  @override
+  String get notAllowed => 'Not allowed';
+  @override
+  String get soundSettings => 'Sound and vibration';
+  @override
+  String get soundNote =>
+      "Set in Android's notification settings. Silent mode and Do Not Disturb still apply.";
+  @override
+  String get testReminder => 'Test a reminder';
+  @override
+  String get testReminderHint =>
+      'Rings in about 30 seconds. You can close the app.';
+  @override
+  String get testScheduled => 'Test reminder set';
+  @override
+  String get testReminderTitle => 'SAMAY360 test';
+  @override
+  String get testReminderBody => 'Reminders are working on this phone.';
+  @override
+  String get batteryTitle => 'If reminders are late or missing';
+  @override
+  String get batteryNote =>
+      "Allow SAMAY360 to run in the background in your phone's battery settings. After a force stop, open the app once.";
+  @override
+  String get reminderFailed => 'Could not set reminders on this phone';
+  @override
   String get goodMorning => 'Good morning';
   @override
   String get goodAfternoon => 'Good afternoon';
@@ -61,8 +128,6 @@ class StringsEn extends AppStrings {
   String get addTime => 'Add a time';
   @override
   String get removeTime => 'Remove time';
-  @override
-  String get noAlarmNote => 'SAMAY360 does not ring reminders yet.';
   @override
   String get category => 'Category';
   @override
@@ -141,7 +206,7 @@ class StringsEn extends AppStrings {
   String get privacyTitle => 'Your data stays on this phone';
   @override
   String get privacyText =>
-      'Works offline, with an encrypted database. Uninstalling deletes your data.';
+      'Works offline. The database is encrypted; text of upcoming reminders is also kept by the app so Android can show it. Uninstalling deletes your data.';
   @override
   String get licences => 'Open-source licences';
   @override

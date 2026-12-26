@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../data/database/app_database.dart';
@@ -6,15 +8,23 @@ import '../data/database/settings_repository.dart';
 import '../data/database/task_repository.dart';
 import '../design/app_theme.dart';
 import '../features/home/home_controller.dart';
+import '../features/reminders/local_notifications_gateway.dart';
+import '../features/reminders/reminder_coordinator.dart';
+import '../features/reminders/reminder_gateway.dart';
 import '../features/shell/app_shell.dart';
 import '../l10n/app_strings.dart';
 import 'app_settings.dart';
 
 /// Opens the database once, then shows the app or a readable error.
 class Samay360Bootstrap extends StatefulWidget {
-  const Samay360Bootstrap({super.key, this.openDatabase = openAppDatabase});
+  const Samay360Bootstrap({
+    super.key,
+    this.openDatabase = openAppDatabase,
+    this.createGateway = LocalNotificationsGateway.new,
+  });
 
   final Future<AppDatabase> Function() openDatabase;
+  final ReminderGateway Function() createGateway;
 
   @override
   State<Samay360Bootstrap> createState() => _Samay360BootstrapState();
@@ -24,6 +34,7 @@ class _Samay360BootstrapState extends State<Samay360Bootstrap> {
   AppDatabase? _database;
   AppSettings? _settings;
   HomeController? _home;
+  ReminderCoordinator? _reminders;
   bool _failed = false;
 
   @override
@@ -44,11 +55,19 @@ class _Samay360BootstrapState extends State<Samay360Bootstrap> {
         database.close();
         return;
       }
+      final reminders = ReminderCoordinator(
+        gateway: widget.createGateway(),
+        controller: home,
+        settings: settings,
+      );
       setState(() {
+        _reminders = reminders;
         _database = database;
         _settings = settings;
         _home = home;
       });
+      // The screen does not wait for Android's notification services.
+      unawaited(reminders.start());
     } catch (error, stack) {
       // Data is never deleted here: the user can retry.
       database?.close();
@@ -61,6 +80,7 @@ class _Samay360BootstrapState extends State<Samay360Bootstrap> {
 
   @override
   void dispose() {
+    _reminders?.dispose();
     _home?.dispose();
     _settings?.dispose();
     _database?.close();
@@ -83,7 +103,11 @@ class _Samay360BootstrapState extends State<Samay360Bootstrap> {
       builder: (context, _) => Samay360App(
         themeMode: settings.themeMode,
         locale: settings.locale,
-        home: AppShell(controller: home, settings: settings),
+        home: AppShell(
+          controller: home,
+          settings: settings,
+          reminders: _reminders,
+        ),
       ),
     );
   }

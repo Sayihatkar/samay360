@@ -4,6 +4,8 @@ import '../../app/app_settings.dart';
 import '../../core/task_views.dart';
 import '../../design/layout.dart';
 import '../../l10n/app_strings.dart';
+import '../reminders/reminder_cards.dart';
+import '../reminders/reminder_coordinator.dart';
 import '../tasks/task_actions.dart';
 import 'home_controller.dart';
 import 'widgets/greeting_header.dart';
@@ -17,6 +19,7 @@ class HomeScreen extends StatelessWidget {
     required this.controller,
     required this.settings,
     required this.onOpenPlanner,
+    this.reminders,
   });
 
   static const _upcomingShown = 5;
@@ -24,6 +27,7 @@ class HomeScreen extends StatelessWidget {
   final HomeController controller;
   final AppSettings settings;
   final VoidCallback onOpenPlanner;
+  final ReminderCoordinator? reminders;
 
   @override
   Widget build(BuildContext context) {
@@ -41,6 +45,8 @@ class HomeScreen extends StatelessWidget {
             children: [
               GreetingHeader(now: controller.now, userName: settings.userName),
               const SizedBox(height: 16),
+              if (reminders case final reminders?)
+                RemindersOffBanner(reminders: reminders),
               SummaryCard(completed: completed, total: today.length),
               const SizedBox(height: 12),
               IntrinsicHeight(

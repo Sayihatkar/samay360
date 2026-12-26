@@ -4,12 +4,15 @@ import '../../app/app_info.dart';
 import '../../app/app_settings.dart';
 import '../../design/layout.dart';
 import '../../l10n/app_strings.dart';
+import '../reminders/reminder_cards.dart';
+import '../reminders/reminder_coordinator.dart';
 
 /// Name, language, theme and information about the app.
 class ProfileScreen extends StatelessWidget {
-  const ProfileScreen({super.key, required this.settings});
+  const ProfileScreen({super.key, required this.settings, this.reminders});
 
   final AppSettings settings;
+  final ReminderCoordinator? reminders;
 
   Future<void> _editName(BuildContext context) async {
     final name = await showDialog<String>(
@@ -88,6 +91,8 @@ class ProfileScreen extends StatelessWidget {
                     ),
                 ],
               ),
+              if (reminders case final reminders?)
+                ReminderSettings(reminders: reminders),
               SectionTitle(strings.about),
               Card(
                 child: Column(

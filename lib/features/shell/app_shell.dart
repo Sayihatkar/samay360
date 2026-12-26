@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_settings.dart';
@@ -6,15 +8,25 @@ import '../home/home_controller.dart';
 import '../home/home_screen.dart';
 import '../planner/planner_screen.dart';
 import '../profile/profile_screen.dart';
+import '../reminders/reminder_coordinator.dart';
+import '../reminders/reminder_prompts.dart';
 import '../reports/reports_screen.dart';
 import '../tasks/task_actions.dart';
 
 /// The five destinations. Add opens the task form; the others are pages.
 class AppShell extends StatefulWidget {
-  const AppShell({super.key, required this.controller, required this.settings});
+  const AppShell({
+    super.key,
+    required this.controller,
+    required this.settings,
+    this.reminders,
+  });
 
   final HomeController controller;
   final AppSettings settings;
+
+  /// Null in tests that do not involve notifications.
+  final ReminderCoordinator? reminders;
 
   @override
   State<AppShell> createState() => _AppShellState();
@@ -27,23 +39,69 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
 
   int _item = 0;
   DateTime? _plannerDay;
+  bool _askedNotifications = false;
+  bool _askedExact = false;
+  bool _asking = false;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    widget.reminders?.addListener(_offerPermissions);
+    // Reminders may already be ready.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _offerPermissions());
+  }
+
+  /// Explains and asks, at most once each per app start, when a task actually
+  /// has a reminder waiting.
+  Future<void> _offerPermissions() async {
+    final reminders = widget.reminders;
+    if (reminders == null ||
+        _asking ||
+        !mounted ||
+        !reminders.isReady ||
+        !reminders.hasUpcomingReminders) {
+      return;
+    }
+    // The task form may still be closing; wait until this screen is on top.
+    if (!(ModalRoute.of(context)?.isCurrent ?? true)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _offerPermissions());
+      return;
+    }
+    _asking = true;
+    try {
+      if (!reminders.notificationsAllowed && !_askedNotifications) {
+        _askedNotifications = true;
+        await askForNotifications(context, reminders);
+      }
+      if (mounted &&
+          reminders.notificationsAllowed &&
+          !reminders.exactAllowed &&
+          !_askedExact) {
+        _askedExact = true;
+        await askForExactAlarms(context, reminders);
+      }
+    } finally {
+      _asking = false;
+    }
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    widget.reminders?.removeListener(_offerPermissions);
     super.dispose();
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     // The date may have changed while the app was in the background.
-    if (state == AppLifecycleState.resumed) widget.controller.load();
+    // Permissions, the clock or the time zone may have changed too.
+    if (state == AppLifecycleState.resumed) {
+      widget.controller.load();
+      final reminders = widget.reminders;
+      if (reminders != null) unawaited(reminders.refresh());
+    }
   }
 
   void _select(int item) {
@@ -77,6 +135,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
         HomeScreen(
           controller: widget.controller,
           settings: widget.settings,
+          reminders: widget.reminders,
           onOpenPlanner: () => _select(_plannerItem),
         ),
         PlannerScreen(
@@ -84,7 +143,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
           onDayChanged: (day) => _plannerDay = day,
         ),
         ReportsScreen(controller: widget.controller),
-        ProfileScreen(settings: widget.settings),
+        ProfileScreen(settings: widget.settings, reminders: widget.reminders),
       ],
     );
     final wide = MediaQuery.sizeOf(context).width >= _railBreakpoint;

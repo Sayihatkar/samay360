@@ -85,6 +85,21 @@ class _TaskEditorScreenState extends State<TaskEditorScreen> {
     if (picked != null && mounted) setState(() => _time = picked);
   }
 
+  String _reminderNote(AppStrings strings) {
+    final time = _time;
+    if (time == null) return strings.reminderNeedsTime;
+    final at = DateTime(
+      _date.year,
+      _date.month,
+      _date.day,
+      time.hour,
+      time.minute,
+    );
+    return at.isAfter(widget.controller.now)
+        ? strings.reminderWillRing
+        : strings.reminderPast;
+  }
+
   void _save() {
     if (!_formKey.currentState!.validate()) return;
     final time = _time;
@@ -217,7 +232,10 @@ class _TaskEditorScreenState extends State<TaskEditorScreen> {
                       ],
                     ),
                     const SizedBox(height: 4),
-                    Text(strings.noAlarmNote, style: theme.textTheme.bodySmall),
+                    Text(
+                      _reminderNote(strings),
+                      style: theme.textTheme.bodySmall,
+                    ),
                     SectionTitle(strings.category),
                     Wrap(
                       spacing: 8,
