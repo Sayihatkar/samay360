@@ -1,0 +1,32 @@
+name: samay360
+description: SAMAY360 - an offline-first daily life assistant in Marathi, Hindi and English.
+publish_to: 'none'
+version: 0.2.0+2
+
+environment:
+  sdk: ^3.14.0
+  flutter: '>=3.50.0'
+
+dependencies:
+  characters: ^1.4.1
+  flutter:
+    sdk: flutter
+  flutter_secure_storage: ^11.2.0
+  material_ui: ^1.14.0
+  path: ^1.9.1
+  path_provider: ^2.1.7
+  sqlite3: ^3.9.3
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+
+# Build SQLite with encryption support (SQLite3 Multiple Ciphers).
+hooks:
+  user_defines:
+    sqlite3:
+      source: sqlite3mc
