@@ -82,7 +82,7 @@ class StringsMr extends AppStrings {
   String get soundSettings => 'आवाज आणि कंपन';
   @override
   String get soundNote =>
-      'Android च्या सूचना सेटिंग्जमधून ठरते. सायलेंट आणि डू नॉट डिस्टर्ब लागू राहतात.';
+      'तुम्ही प्रतिसाद देईपर्यंत अलार्मप्रमाणे, अलार्म व्हॉल्यूमवर वाजते. डू नॉट डिस्टर्बच्या सेटिंग्ज लागू राहतात.';
   @override
   String get testReminder => 'स्मरणपत्र तपासा';
   @override

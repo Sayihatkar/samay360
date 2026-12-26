@@ -82,7 +82,7 @@ class StringsEn extends AppStrings {
   String get soundSettings => 'Sound and vibration';
   @override
   String get soundNote =>
-      "Set in Android's notification settings. Silent mode and Do Not Disturb still apply.";
+      'Rings like an alarm, at alarm volume, until you respond. Do Not Disturb settings still apply.';
   @override
   String get testReminder => 'Test a reminder';
   @override

@@ -17,7 +17,7 @@ None of these has been run. Record Pass or Fail, the phone and Android version.
 | 11 | Turn off "Alarms & reminders", add a task | Rings, possibly late |
 | 12 | Change the time zone, open the app | Rings at the task's clock time in the new zone |
 | 13 | Turn on battery saver, lock the phone for an hour | Note whether it is late or missing |
-| 14 | Silent mode and Do Not Disturb | Follows the phone's settings |
+| 14 | Silent mode and Do Not Disturb | Silent: alarm still sounds. Do Not Disturb: follows its alarm setting |
 
 Notification sound and vibration are fixed by Android when the reminder channel
 is first created; change them in Android's notification settings.

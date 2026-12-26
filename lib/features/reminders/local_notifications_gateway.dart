@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 
@@ -5,7 +7,17 @@ import 'reminder_gateway.dart';
 
 /// The real gateway, backed by Android's AlarmManager and notifications.
 class LocalNotificationsGateway implements ReminderGateway {
-  static const _channelId = 'task_reminders';
+  /// Android never changes the sound of an existing channel, so a new sound
+  /// needs a new id.
+  static const _channelId = 'task_alarms';
+  static const _oldChannelId = 'task_reminders';
+
+  /// The alarm tone chosen in the phone's settings.
+  static const _alarmTone = 'content://settings/system/alarm_alert';
+
+  /// Android's FLAG_INSISTENT: sound and vibration repeat until the user
+  /// opens the notification panel, taps or swipes the reminder.
+  static const _repeatUntilSeen = 4;
 
   /// `android/app/src/main/res/drawable/ic_stat_reminder.xml`.
   static const _icon = 'ic_stat_reminder';
@@ -24,6 +36,7 @@ class LocalNotificationsGateway implements ReminderGateway {
         android: AndroidInitializationSettings(_icon),
       ),
     );
+    await _android?.deleteNotificationChannel(channelId: _oldChannelId);
   }
 
   @override
@@ -67,8 +80,9 @@ class LocalNotificationsGateway implements ReminderGateway {
       payload: reminder.payload,
       // An absolute instant: Dart has already applied the phone's time zone.
       scheduledDate: tz.TZDateTime.from(reminder.at, tz.UTC),
+      // An alarm clock is not held back while the phone is idle.
       androidScheduleMode: exact
-          ? AndroidScheduleMode.exactAllowWhileIdle
+          ? AndroidScheduleMode.alarmClock
           : AndroidScheduleMode.inexactAllowWhileIdle,
       notificationDetails: NotificationDetails(
         android: AndroidNotificationDetails(
@@ -78,8 +92,12 @@ class LocalNotificationsGateway implements ReminderGateway {
           importance: Importance.max,
           priority: Priority.high,
           playSound: true,
+          sound: const UriAndroidNotificationSound(_alarmTone),
+          audioAttributesUsage: AudioAttributesUsage.alarm,
           enableVibration: true,
-          category: AndroidNotificationCategory.reminder,
+          vibrationPattern: Int64List.fromList([0, 1000, 800]),
+          additionalFlags: Int32List.fromList([_repeatUntilSeen]),
+          category: AndroidNotificationCategory.alarm,
           styleInformation: BigTextStyleInformation(reminder.body),
         ),
       ),

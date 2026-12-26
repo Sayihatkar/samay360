@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.1
+
+- Reminders ring like an alarm: the phone's alarm tone and vibration repeat until
+  you respond.
+- With "Alarms & reminders" allowed, reminders are set as alarm clocks.
+
 ## 0.4.0
 
 - Search tasks by title and notes, with status and category filters and sorting.
