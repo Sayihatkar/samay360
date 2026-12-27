@@ -1,4 +1,5 @@
 import '../../core/day.dart';
+import '../../core/recurrence.dart';
 import '../../data/database/task.dart';
 import 'reminder_gateway.dart';
 
@@ -11,6 +12,10 @@ class ReminderScheduler {
   /// 500 alarms; the rest are added as earlier ones pass.
   static const maxScheduled = 100;
 
+  /// How many later repeats are set in advance, so a repeating task keeps
+  /// ringing when the app is not opened.
+  static const repeatsAhead = 14;
+
   /// Used by the "test reminder" button. Task ids are always smaller.
   static const testId = 0x7FFFFFF0;
 
@@ -18,8 +23,55 @@ class ReminderScheduler {
   Set<int> _active = {};
   Future<void> _queue = Future<void>.value();
 
-  /// A stable notification id made from the task's random id.
-  static int idFor(Task task) => int.parse(task.id.substring(0, 7), radix: 16);
+  /// A stable notification id. A repeat set in advance and the task later
+  /// created for it get the same id, so it can never ring twice.
+  static int idFor(Task task) => task.seriesId == null
+      ? int.parse(task.id.substring(0, 7), radix: 16)
+      : _seriesAlarmId(task.seriesId!, task.seriesIndex);
+
+  static int _seriesAlarmId(String seriesId, int index) {
+    var hash = 0x811c9dc5;
+    for (final unit in '$seriesId:$index'.codeUnits) {
+      hash = ((hash ^ unit) * 0x01000193) & 0xFFFFFFFF;
+    }
+    // Stays below [testId].
+    return hash % 0x7FFFFFF0;
+  }
+
+  /// The task itself and, if it repeats, its coming occurrences.
+  static List<({Task task, int id, DateTime at, String payload})> _alarmsFor(
+    Task task,
+    DateTime now,
+  ) {
+    final first = timeFor(task);
+    if (first == null) return const [];
+    final alarms = [
+      (task: task, id: idFor(task), at: first, payload: payloadFor(task)),
+    ];
+    final seriesId = task.seriesId;
+    if (seriesId == null) return alarms;
+    var ahead = 0;
+    for (var n = 1; ahead < repeatsAhead && n <= 1000; n++) {
+      final index = task.seriesIndex + n;
+      final date = occurrenceDate(task.seriesStart!, task.repeat, index);
+      final day = parseDay(date);
+      final at = DateTime(
+        day.year,
+        day.month,
+        day.day,
+        first.hour,
+        first.minute,
+      );
+      if (at.isAfter(now)) ahead++;
+      alarms.add((
+        task: task,
+        id: _seriesAlarmId(seriesId, index),
+        at: at,
+        payload: '${task.id}|$date ${task.dueTime}',
+      ));
+    }
+    return alarms;
+  }
 
   static String payloadFor(Task task) =>
       '${task.id}|${task.dueDate} ${task.dueTime}';
@@ -50,20 +102,17 @@ class ReminderScheduler {
   }) {
     final snapshot = List<Task>.of(tasks);
     final result = _queue.then((_) async {
-      final timed = [
-        for (final task in snapshot)
-          if (timeFor(task) case final at?) (task: task, at: at),
-      ];
+      final timed = [for (final task in snapshot) ..._alarmsFor(task, now)];
       final future = timed.where((e) => e.at.isAfter(now)).toList()
         ..sort((a, b) => a.at.compareTo(b.at));
       final wanted = future.take(maxScheduled).toList();
-      final wantedIds = {for (final e in wanted) idFor(e.task)};
+      final wantedIds = {for (final e in wanted) e.id};
 
       // A reminder whose time has just passed may not have been delivered
       // yet (approximate alarms can be late), so it is left alone.
       final stillDue = {
         for (final e in timed)
-          if (!e.at.isAfter(now)) idFor(e.task): payloadFor(e.task),
+          if (!e.at.isAfter(now)) e.id: e.payload,
       };
       final pending = await _gateway.pending();
       final stale = {
@@ -88,11 +137,11 @@ class ReminderScheduler {
         try {
           await _gateway.schedule(
             PlannedReminder(
-              id: idFor(e.task),
+              id: e.id,
               at: e.at,
               title: e.task.title,
               body: body(e.task),
-              payload: payloadFor(e.task),
+              payload: e.payload,
             ),
             exact: exact,
             channelName: channelName,

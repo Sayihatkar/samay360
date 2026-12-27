@@ -96,6 +96,12 @@ class TaskTile extends StatelessWidget {
                     ),
                     colors.onSurfaceVariant,
                   ),
+                if (task.repeat != Repeat.none)
+                  detail(
+                    Icons.repeat,
+                    task.repeat.label(strings),
+                    colors.onSurfaceVariant,
+                  ),
                 if (task.isImportant)
                   detail(Icons.flag, strings.important, colors.error),
                 if (isOverdue)

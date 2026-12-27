@@ -32,3 +32,13 @@ extension CategoryStyle on TaskCategory {
     TaskCategory.money => strings.categoryMoney,
   };
 }
+
+extension RepeatStyle on Repeat {
+  String label(AppStrings strings) => switch (this) {
+    Repeat.none => strings.repeatNone,
+    Repeat.daily => strings.repeatDaily,
+    Repeat.weekly => strings.repeatWeekly,
+    Repeat.monthly => strings.repeatMonthly,
+    Repeat.yearly => strings.repeatYearly,
+  };
+}

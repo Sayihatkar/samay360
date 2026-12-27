@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0
+
+- Repeat a task daily, weekly, monthly or yearly.
+- The next 14 repeats have reminders even if the app is not opened.
+- Database version 3. Existing tasks are kept and do not repeat.
+
 ## 0.4.1
 
 - Reminders ring like an alarm: the phone's alarm tone and vibration repeat until

@@ -4,7 +4,7 @@ Your Life. Your Time. Your Assistant.
 
 An offline-first Android app in Marathi, Hindi and English.
 
-## What version 0.4.1 does
+## What version 0.5.0 does
 
 - **Home:** greeting, date, today's progress, pending and completed counts,
   today's tasks and upcoming tasks.
@@ -14,6 +14,7 @@ An offline-first Android app in Marathi, Hindi and English.
 - **Profile:** your name, language, theme, privacy note, licences and version.
 
 - **Search and Recycle Bin:** search from Home; the bin is in Profile.
+- **Repeat:** daily, weekly, monthly or yearly.
 - **Reminders:** a notification at the time set on a task. See
   `docs/PHONE_TESTS.md`.
 

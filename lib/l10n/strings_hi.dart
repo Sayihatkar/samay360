@@ -4,6 +4,21 @@ class StringsHi extends AppStrings {
   const StringsHi();
 
   @override
+  String get repeat => 'दोहराएँ';
+  @override
+  String get repeatNone => 'नहीं';
+  @override
+  String get repeatDaily => 'हर दिन';
+  @override
+  String get repeatWeekly => 'हर हफ़्ते';
+  @override
+  String get repeatMonthly => 'हर महीने';
+  @override
+  String get repeatYearly => 'हर साल';
+  @override
+  String get repeatNote =>
+      'पूरा करने पर अगला काम बन जाता है। बाकी वाले काम को हटाने पर दोहराना रुक जाता है।';
+  @override
   String get search => 'खोजें';
   @override
   String get searchHint => 'शीर्षक और नोट्स में खोजें';

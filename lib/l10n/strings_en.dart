@@ -4,6 +4,21 @@ class StringsEn extends AppStrings {
   const StringsEn();
 
   @override
+  String get repeat => 'Repeat';
+  @override
+  String get repeatNone => 'Never';
+  @override
+  String get repeatDaily => 'Daily';
+  @override
+  String get repeatWeekly => 'Weekly';
+  @override
+  String get repeatMonthly => 'Monthly';
+  @override
+  String get repeatYearly => 'Yearly';
+  @override
+  String get repeatNote =>
+      'Marking it done creates the next one. Deleting the waiting one stops the repeat.';
+  @override
   String get search => 'Search';
   @override
   String get searchHint => 'Search titles and notes';

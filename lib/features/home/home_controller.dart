@@ -37,6 +37,7 @@ class HomeController extends ChangeNotifier {
     TaskCategory category = TaskCategory.personal,
     bool isImportant = false,
     String? notes,
+    Repeat repeat = Repeat.none,
   }) {
     _repository.add(
       title: title,
@@ -45,6 +46,7 @@ class HomeController extends ChangeNotifier {
       category: category,
       isImportant: isImportant,
       notes: notes,
+      repeat: repeat,
     );
     load();
   }
@@ -57,6 +59,7 @@ class HomeController extends ChangeNotifier {
     TaskCategory category = TaskCategory.personal,
     bool isImportant = false,
     String? notes,
+    Repeat repeat = Repeat.none,
   }) {
     _repository.update(
       id,
@@ -66,6 +69,7 @@ class HomeController extends ChangeNotifier {
       category: category,
       isImportant: isImportant,
       notes: notes,
+      repeat: repeat,
     );
     load();
   }

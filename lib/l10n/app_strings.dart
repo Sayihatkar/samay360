@@ -66,6 +66,13 @@ abstract class AppStrings {
   String get deleteForeverBody;
   String get emptyBin;
   String get emptyBinBody;
+  String get repeat;
+  String get repeatNone;
+  String get repeatDaily;
+  String get repeatWeekly;
+  String get repeatMonthly;
+  String get repeatYearly;
+  String get repeatNote;
   String get goodMorning;
   String get goodAfternoon;
   String get goodEvening;

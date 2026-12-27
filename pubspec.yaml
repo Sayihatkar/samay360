@@ -1,7 +1,7 @@
 name: samay360
 description: SAMAY360 - an offline-first daily life assistant in Marathi, Hindi and English.
 publish_to: 'none'
-version: 0.4.1+5
+version: 0.5.0+6
 
 environment:
   sdk: ^3.14.0

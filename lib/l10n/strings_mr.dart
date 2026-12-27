@@ -4,6 +4,21 @@ class StringsMr extends AppStrings {
   const StringsMr();
 
   @override
+  String get repeat => 'पुनरावृत्ती';
+  @override
+  String get repeatNone => 'नाही';
+  @override
+  String get repeatDaily => 'दररोज';
+  @override
+  String get repeatWeekly => 'दर आठवड्याला';
+  @override
+  String get repeatMonthly => 'दर महिन्याला';
+  @override
+  String get repeatYearly => 'दरवर्षी';
+  @override
+  String get repeatNote =>
+      'पूर्ण केल्यावर पुढचे काम तयार होते. बाकी असलेले काम हटवल्यास पुनरावृत्ती थांबते.';
+  @override
   String get search => 'शोधा';
   @override
   String get searchHint => 'शीर्षक आणि नोंदींमध्ये शोधा';

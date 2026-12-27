@@ -15,7 +15,7 @@ class AppDatabase {
   AppDatabase._(this.raw);
 
   /// Schema version this app understands. Raise it with each new migration.
-  static const schemaVersion = 2;
+  static const schemaVersion = 3;
 
   /// `_migrations[0]` upgrades version 0 to 1, and so on. Never edit a
   /// released migration; add a new one.
@@ -48,6 +48,14 @@ class AppDatabase {
       "ALTER TABLE tasks ADD COLUMN category TEXT NOT NULL DEFAULT 'personal'",
       'ALTER TABLE tasks ADD COLUMN priority INTEGER NOT NULL DEFAULT 0',
       'ALTER TABLE tasks ADD COLUMN notes TEXT',
+    ],
+    // 3: repeating tasks. Existing tasks do not repeat.
+    [
+      "ALTER TABLE tasks ADD COLUMN repeat TEXT NOT NULL DEFAULT 'none'",
+      'ALTER TABLE tasks ADD COLUMN series_id TEXT',
+      'ALTER TABLE tasks ADD COLUMN series_index INTEGER NOT NULL DEFAULT 0',
+      'ALTER TABLE tasks ADD COLUMN series_start TEXT',
+      'CREATE INDEX tasks_series ON tasks (series_id, series_index)',
     ],
   ];
 

@@ -10,6 +10,18 @@ enum TaskCategory {
       TaskCategory.values.asNameMap()[name] ?? TaskCategory.personal;
 }
 
+/// How often a task comes back. The name is what is stored in the database.
+enum Repeat {
+  none,
+  daily,
+  weekly,
+  monthly,
+  yearly;
+
+  static Repeat fromName(String? name) =>
+      Repeat.values.asNameMap()[name] ?? Repeat.none;
+}
+
 class Task {
   const Task({
     required this.id,
@@ -21,6 +33,10 @@ class Task {
     this.isImportant = false,
     this.notes,
     this.completedDay,
+    this.repeat = Repeat.none,
+    this.seriesId,
+    this.seriesIndex = 0,
+    this.seriesStart,
   });
 
   final String id;
@@ -38,4 +54,16 @@ class Task {
 
   /// `yyyy-MM-dd` on which the task was completed.
   final String? completedDay;
+
+  final Repeat repeat;
+
+  /// Shared by every occurrence of one repeating task. Null if it never
+  /// repeats.
+  final String? seriesId;
+
+  /// This occurrence's number, counted from [seriesStart].
+  final int seriesIndex;
+
+  /// `yyyy-MM-dd` of occurrence 0.
+  final String? seriesStart;
 }

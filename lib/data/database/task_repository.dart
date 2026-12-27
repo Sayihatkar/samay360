@@ -2,6 +2,8 @@ import 'dart:math';
 
 import 'package:characters/characters.dart';
 
+import '../../core/day.dart';
+import '../../core/recurrence.dart';
 import 'app_database.dart';
 import 'task.dart';
 
@@ -32,10 +34,12 @@ class TaskRepository {
   void emptyTrash() =>
       _database.raw.execute('DELETE FROM tasks WHERE deleted_at IS NOT NULL');
 
-  List<Task> _select(String condition) {
+  List<Task> _select(String condition, [List<Object?> values = const []]) {
     final rows = _database.raw.select(
       'SELECT id, title, due_date, due_time, category, priority, notes, '
-      'status, completed_at FROM tasks WHERE $condition',
+      'status, completed_at, repeat, series_id, series_index, series_start '
+      'FROM tasks WHERE $condition',
+      values,
     );
     return [
       for (final row in rows)
@@ -49,6 +53,10 @@ class TaskRepository {
           notes: row['notes'] as String?,
           isCompleted: row['status'] == 'completed',
           completedDay: (row['completed_at'] as String?)?.substring(0, 10),
+          repeat: Repeat.fromName(row['repeat'] as String?),
+          seriesId: row['series_id'] as String?,
+          seriesIndex: row['series_index'] as int,
+          seriesStart: row['series_start'] as String?,
         ),
     ];
   }
@@ -61,15 +69,19 @@ class TaskRepository {
     TaskCategory category = TaskCategory.personal,
     bool isImportant = false,
     String? notes,
+    Repeat repeat = Repeat.none,
   }) {
     final cleanTitle = _cleanTitle(title);
     final cleanNotes = _cleanNotes(notes);
     final stamp = now().toIso8601String();
+    final id = _newId();
+    final repeats = repeat != Repeat.none;
     _database.raw.execute(
       'INSERT INTO tasks (id, title, due_date, due_time, category, priority, '
-      'notes, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+      'notes, created_at, updated_at, repeat, series_id, series_start) '
+      'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
       [
-        _newId(),
+        id,
         cleanTitle,
         dueDate,
         dueTime,
@@ -78,6 +90,9 @@ class TaskRepository {
         cleanNotes,
         stamp,
         stamp,
+        repeat.name,
+        repeats ? id : null,
+        repeats ? dueDate : null,
       ],
     );
   }
@@ -91,10 +106,21 @@ class TaskRepository {
     TaskCategory category = TaskCategory.personal,
     bool isImportant = false,
     String? notes,
+    Repeat repeat = Repeat.none,
   }) {
+    final old = _select('id = ?', [id]).firstOrNull;
+    if (old == null) return;
+    // A new date or rule starts a new series from this task.
+    final restart =
+        old.seriesId == null || old.repeat != repeat || old.dueDate != dueDate;
+    final repeats = repeat != Repeat.none;
+    final seriesId = !repeats ? null : (restart ? _newId() : old.seriesId);
+    final seriesIndex = !repeats || restart ? 0 : old.seriesIndex;
+    final seriesStart = !repeats ? null : (restart ? dueDate : old.seriesStart);
     _database.raw.execute(
       'UPDATE tasks SET title = ?, due_date = ?, due_time = ?, category = ?, '
-      'priority = ?, notes = ?, updated_at = ? WHERE id = ?',
+      'priority = ?, notes = ?, updated_at = ?, repeat = ?, series_id = ?, '
+      'series_index = ?, series_start = ? WHERE id = ?',
       [
         _cleanTitle(title),
         dueDate,
@@ -103,24 +129,87 @@ class TaskRepository {
         isImportant ? 1 : 0,
         _cleanNotes(notes),
         now().toIso8601String(),
+        repeat.name,
+        seriesId,
+        seriesIndex,
+        seriesStart,
         id,
       ],
     );
   }
 
+  /// Completing a repeating task also creates its next occurrence.
   void setCompleted(String id, {required bool completed}) {
-    final stamp = now().toIso8601String();
+    final time = now();
+    final stamp = time.toIso8601String();
+    _database.raw.execute('BEGIN IMMEDIATE');
+    try {
+      _database.raw.execute(
+        'UPDATE tasks SET status = ?, completed_at = ?, updated_at = ? '
+        'WHERE id = ?',
+        [
+          completed ? 'completed' : 'pending',
+          completed ? stamp : null,
+          stamp,
+          id,
+        ],
+      );
+      final task = _select('id = ?', [id]).firstOrNull;
+      if (task != null && task.seriesId != null) {
+        completed ? _addNext(task, time) : _removeNext(task);
+      }
+      _database.raw.execute('COMMIT');
+    } catch (_) {
+      _database.raw.execute('ROLLBACK');
+      rethrow;
+    }
+  }
+
+  void _addNext(Task task, DateTime time) {
+    // Includes deleted ones, so a stopped series stays stopped.
+    final exists = _database.raw.select(
+      'SELECT 1 FROM tasks WHERE series_id = ? AND series_index > ? LIMIT 1',
+      [task.seriesId, task.seriesIndex],
+    );
+    if (exists.isNotEmpty) return;
+    final today = dayKey(time);
+    final start = task.seriesStart!;
+    var index = task.seriesIndex + 1;
+    var date = occurrenceDate(start, task.repeat, index);
+    // Days that were missed are not piled up.
+    while (date.compareTo(today) < 0) {
+      date = occurrenceDate(start, task.repeat, ++index);
+    }
+    final stamp = time.toIso8601String();
     _database.raw.execute(
-      'UPDATE tasks SET status = ?, completed_at = ?, updated_at = ? '
-      'WHERE id = ?',
+      'INSERT INTO tasks (id, title, due_date, due_time, category, priority, '
+      'notes, created_at, updated_at, repeat, series_id, series_index, '
+      'series_start) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
       [
-        completed ? 'completed' : 'pending',
-        completed ? stamp : null,
+        _newId(),
+        task.title,
+        date,
+        task.dueTime,
+        task.category.name,
+        task.isImportant ? 1 : 0,
+        task.notes,
         stamp,
-        id,
+        stamp,
+        task.repeat.name,
+        task.seriesId,
+        index,
+        start,
       ],
     );
   }
+
+  /// Takes back the next occurrence, unless the user has changed it.
+  void _removeNext(Task task) => _database.raw.execute(
+    'DELETE FROM tasks WHERE series_id = ? AND series_index > ? '
+    "AND status = 'pending' AND deleted_at IS NULL "
+    'AND created_at = updated_at',
+    [task.seriesId, task.seriesIndex],
+  );
 
   /// Soft delete, so that it can be undone.
   void delete(String id) => _setDeletedAt(id, now().toIso8601String());

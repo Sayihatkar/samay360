@@ -39,6 +39,7 @@ class _TaskEditorScreenState extends State<TaskEditorScreen> {
   TimeOfDay? _time;
   late TaskCategory _category;
   late bool _important;
+  late Repeat _repeat;
 
   @override
   void initState() {
@@ -58,6 +59,7 @@ class _TaskEditorScreenState extends State<TaskEditorScreen> {
           );
     _category = task?.category ?? TaskCategory.personal;
     _important = task?.isImportant ?? false;
+    _repeat = task?.repeat ?? Repeat.none;
   }
 
   @override
@@ -95,7 +97,7 @@ class _TaskEditorScreenState extends State<TaskEditorScreen> {
       time.hour,
       time.minute,
     );
-    return at.isAfter(widget.controller.now)
+    return _repeat != Repeat.none || at.isAfter(widget.controller.now)
         ? strings.reminderWillRing
         : strings.reminderPast;
   }
@@ -113,6 +115,7 @@ class _TaskEditorScreenState extends State<TaskEditorScreen> {
         category: _category,
         isImportant: _important,
         notes: _notes.text,
+        repeat: _repeat,
       );
     } else {
       widget.controller.update(
@@ -123,6 +126,7 @@ class _TaskEditorScreenState extends State<TaskEditorScreen> {
         category: _category,
         isImportant: _important,
         notes: _notes.text,
+        repeat: _repeat,
       );
     }
     Navigator.of(context).pop(EditorResult.saved);
@@ -236,6 +240,27 @@ class _TaskEditorScreenState extends State<TaskEditorScreen> {
                       _reminderNote(strings),
                       style: theme.textTheme.bodySmall,
                     ),
+                    SectionTitle(strings.repeat),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (final repeat in Repeat.values)
+                          ChoiceChip(
+                            key: ValueKey('repeat-${repeat.name}'),
+                            label: Text(repeat.label(strings)),
+                            selected: _repeat == repeat,
+                            onSelected: (_) => setState(() => _repeat = repeat),
+                          ),
+                      ],
+                    ),
+                    if (_repeat != Repeat.none) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        strings.repeatNote,
+                        style: theme.textTheme.bodySmall,
+                      ),
+                    ],
                     SectionTitle(strings.category),
                     Wrap(
                       spacing: 8,
